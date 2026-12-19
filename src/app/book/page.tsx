@@ -32,7 +32,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
     supabase.from("waitlist").select("session_id").eq("child_id", c.id),
   ]);
   const sessions = ((sess.data ?? []) as unknown as Sess[])
-    .filter((s) => s.session_kinds?.bookable !== false && (s.audience === "public" || profile.family === "shp"));
+    .filter((s) => s.audience === "public" || profile.family === "shp");
   type Av = { session_id: string; capacity: number; booked: number };
   const A = new Map<string, Av>(((avail.data ?? []) as Av[]).map((a) => [a.session_id, a]));
   const booked = new Set((mine.data ?? []).map((b) => b.session_id));
@@ -75,7 +75,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
               const canPay = act === "dragon" ? dragonPaid
                 : (left[act] ?? 0) > 0 || (s.kind === "Dinghy sailing" && (left.discover ?? 0) > 0);
               let action: React.ReactNode;
-              if (booked.has(s.id)) action = <span className="tag dark">Booked</span>;
+              if (s.session_kinds?.bookable === false) action = <span className="tag">Launching July 2027</span>;
+              else if (booked.has(s.id)) action = <span className="tag dark">Booked</span>;
               else if (closed(s.starts_at)) action = <span className="tag">Closed</span>;
               else if (placesLeft <= 0) action = waiting.has(s.id) ? <span className="tag">On waitlist</span> : (
                 <form action={waitlist}><input type="hidden" name="session" value={s.id} /><input type="hidden" name="child" value={c.id} /><button className="btn sm ghost">Join waitlist</button></form>);
@@ -85,7 +86,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
               return (
                 <div key={s.id} className="slot" style={{ background: "var(--white)" }}>
                   <b>{fmtTime(s.starts_at)}</b>
-                  <div><b>{s.kind}</b><div className="small">{s.age_group} · {s.audience === "cca" ? "Weekday CCA" : "Public"} · {placesLeft > 0 ? `${placesLeft} places left` : "Full"}</div></div>
+                  <div><b>{s.kind}</b><div className="small">{s.age_group} · {s.audience === "cca" ? "Weekday CCA" : "Public"} · {s.session_kinds?.bookable === false ? "Not bookable yet" : placesLeft > 0 ? `${placesLeft} places left` : "Full"}</div></div>
                   {action}
                 </div>
               );

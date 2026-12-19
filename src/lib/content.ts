@@ -28,7 +28,7 @@ export type Product = {
 };
 
 export const PRODUCTS: Record<ProductId, Product> = {
-  sail: { id: "sail", name: "Sailing pack", description: "10 sessions of dinghy sailing. Keelboat coming soon.", sessions: 10, priceShp: 450, pricePublic: 600, validityMonths: 3 },
+  sail: { id: "sail", name: "Sailing pack", description: "10 sessions of dinghy sailing. Keelboat launching July 2027.", sessions: 10, priceShp: 450, pricePublic: 600, validityMonths: 3 },
   paddle: { id: "paddle", name: "Paddle sports pack", description: "10 sessions. Kayak or stand up paddle (SUP).", sessions: 10, priceShp: 350, pricePublic: 480, validityMonths: 3 },
   discover: { id: "discover", name: "Discover sailing", description: "1 dinghy sailing taster. One time only.", sessions: 1, oncePerChild: true, priceShp: 60, pricePublic: 80 },
   dragon: { id: "dragon", name: "Dragon boat", description: "Training with PIPC. Monthly fee.", monthly: true, priceShp: 80, pricePublic: 120 },
