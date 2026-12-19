@@ -37,8 +37,10 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
               <li>{productMeta(p)}</li><li>{g.ages}</li>
               <li>{p.monthly ? "Pay again each month to continue" : p.perRental ? "Online or at the front desk" : "Booked from the calendar"}</li>
             </ul>
-            <Link className="btn" href="/login" style={{ width: "100%", justifyContent: "center" }}>{g.slug === "rental" ? "Book a rental" : "Buy now"}</Link>
-            {g.slug === "discover" && <p className="small" style={{ marginTop: 10 }}>One time only. Afterwards we&apos;ll offer the Sailing pack.</p>}
+            {g.comingSoon
+              ? <p className="tag dark" style={{ fontSize: 15, padding: "8px 14px" }}>Coming soon: not bookable yet</p>
+              : <Link className="btn" href="/login" style={{ width: "100%", justifyContent: "center" }}>{g.slug === "rental" ? "Book a rental" : "Buy now"}</Link>}
+            {g.slug === "discover" && <p className="small" style={{ marginTop: 10 }}>One time only, dinghy sessions only. Afterwards we&apos;ll offer the Sailing pack.</p>}
           </aside>
         </div>
       </section>

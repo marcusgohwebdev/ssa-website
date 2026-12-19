@@ -8,7 +8,7 @@ export default function ProgrammeCard({ p }: { p: Programme }) {
     <Link className="pcard" href={`/programmes/${p.slug}`}>
       <img src={`/img/${p.photo}.jpg`} alt={p.title} loading="lazy" />
       <div className="pb">
-        <h3>{p.title}</h3>
+        <h3>{p.title}{p.comingSoon && <> <span className="tag dark">Coming soon</span></>}</h3>
         <p>{p.line}</p>
         <div className="pm"><b>{priceLabel(prod)}</b><span>{productMeta(prod)}</span><span>{p.ages}</span></div>
       </div>

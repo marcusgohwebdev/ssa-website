@@ -9,6 +9,7 @@ export type Programme = {
   product: ProductId;
   learn: string[];
   sessionKind?: string;
+  comingSoon?: boolean; // shown but not bookable yet
 };
 
 export type ProductId = "sail" | "paddle" | "discover" | "dragon" | "rental";
@@ -27,9 +28,9 @@ export type Product = {
 };
 
 export const PRODUCTS: Record<ProductId, Product> = {
-  sail: { id: "sail", name: "Sailing pack", description: "10 sessions. Dinghy or keelboat sailing.", sessions: 10, priceShp: 450, pricePublic: 600, validityMonths: 3 },
+  sail: { id: "sail", name: "Sailing pack", description: "10 sessions of dinghy sailing. Keelboat coming soon.", sessions: 10, priceShp: 450, pricePublic: 600, validityMonths: 3 },
   paddle: { id: "paddle", name: "Paddle sports pack", description: "10 sessions. Kayak or stand up paddle (SUP).", sessions: 10, priceShp: 350, pricePublic: 480, validityMonths: 3 },
-  discover: { id: "discover", name: "Discover sailing", description: "1 taster session on the water. One time only.", sessions: 1, oncePerChild: true, priceShp: 60, pricePublic: 80 },
+  discover: { id: "discover", name: "Discover sailing", description: "1 dinghy sailing taster. One time only.", sessions: 1, oncePerChild: true, priceShp: 60, pricePublic: 80 },
   dragon: { id: "dragon", name: "Dragon boat", description: "Training with PIPC. Monthly fee.", monthly: true, priceShp: 80, pricePublic: 120 },
   rental: { id: "rental", name: "Rental", description: "Kayak or SUP, pay per rental.", perRental: true, priceShp: 30, pricePublic: 40 },
 };
@@ -39,7 +40,7 @@ export const PROGRAMMES: Programme[] = [
     line: "Small boats, one or two sailors. Where every sailor starts.",
     learn: ["Rigging and launching", "Steering, tacking and gybing", "Capsize recovery", "Reading the wind", "Racing basics"] },
   { slug: "discover", title: "Discover sailing", product: "discover", photo: "gdyni", ages: "Ages 7+", sessionKind: "Dinghy sailing",
-    line: "A single taster on the water for first-timers. No pack, no commitment.",
+    line: "A single dinghy sailing taster for first-timers. No pack, no commitment.",
     learn: ["Meet the boat and the coach", "Your first time at the helm", "Feel how the wind drives the sail", "Back on shore with a plan for what's next"] },
   { slug: "kayak", title: "Kayak", product: "paddle", photo: "kelor", ages: "Ages 7+", sessionKind: "Kayak",
     line: "Sit-on-top kayaks in sheltered water. Stable, social, easy to start.",
@@ -47,7 +48,7 @@ export const PROGRAMMES: Programme[] = [
   { slug: "sup", title: "Stand up paddle (SUP)", product: "paddle", photo: "sup", ages: "Ages 7+", sessionKind: "Stand up paddle (SUP)",
     line: "Balance, paddle technique and safety on the board.",
     learn: ["Standing up and balance", "Paddle grip and stroke", "Turning the board", "Falling safely", "Reading conditions"] },
-  { slug: "keelboat", title: "Keelboat sailing", product: "sail", photo: "j24race", ages: "Ages 13+", sessionKind: "Keelboat sailing",
+  { slug: "keelboat", title: "Keelboat sailing", product: "sail", photo: "j24race", ages: "Ages 13+", sessionKind: "Keelboat sailing", comingSoon: true,
     line: "Bigger boats sailed as a crew, with a keel for stability.",
     learn: ["Crew roles and teamwork", "Sail trim on main and jib", "Helming a larger boat", "Mooring and coming alongside", "Safety on board"] },
   { slug: "dragon", title: "Dragon boat", product: "dragon", photo: "sydney", ages: "Ages 13+", sessionKind: "Dragon boat training (PIPC)",

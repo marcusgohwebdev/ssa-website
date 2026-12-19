@@ -8,7 +8,7 @@ import { book, waitlist } from "./actions";
 
 export const metadata = { title: "Book sessions" };
 
-type Sess = { id: string; starts_at: string; kind: string; age_group: string; audience: "cca" | "public"; status: string; session_kinds: { activity: string } | null };
+type Sess = { id: string; starts_at: string; kind: string; age_group: string; audience: "cca" | "public"; status: string; session_kinds: { activity: string; bookable: boolean } | null };
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ child?: string; msg?: string; error?: string }> }) {
   const { child, msg, error } = await searchParams;
@@ -22,23 +22,24 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   const from = new Date(), to = new Date(Date.now() + 14 * 864e5);
   const grp = ageGroup(c.birth_date);
   const [sess, avail, mine, packs, sub, waits] = await Promise.all([
-    supabase.from("sessions").select("id,starts_at,kind,age_group,audience,status,session_kinds(activity)")
+    supabase.from("sessions").select("id,starts_at,kind,age_group,audience,status,session_kinds(activity,bookable)")
       .gte("starts_at", from.toISOString()).lte("starts_at", to.toISOString()).eq("status", "open")
       .in("age_group", [grp, "Open", "Public"]).order("starts_at"),
     supabase.rpc("session_availability", { p_from: from.toISOString(), p_to: to.toISOString() }),
     supabase.from("bookings").select("session_id").eq("child_id", c.id).eq("status", "booked"),
-    supabase.from("packs").select("total,used,held,expires_at,products(activity)").eq("child_id", c.id).gt("expires_at", from.toISOString()),
+    supabase.from("packs").select("product_id,total,used,held,expires_at,products(activity)").eq("child_id", c.id).gt("expires_at", from.toISOString()),
     supabase.from("subscriptions").select("paid_until").eq("child_id", c.id).eq("product_id", "dragon").maybeSingle(),
     supabase.from("waitlist").select("session_id").eq("child_id", c.id),
   ]);
-  const sessions = ((sess.data ?? []) as unknown as Sess[]).filter((s) => s.audience === "public" || profile.family === "shp");
+  const sessions = ((sess.data ?? []) as unknown as Sess[])
+    .filter((s) => s.session_kinds?.bookable !== false && (s.audience === "public" || profile.family === "shp"));
   type Av = { session_id: string; capacity: number; booked: number };
   const A = new Map<string, Av>(((avail.data ?? []) as Av[]).map((a) => [a.session_id, a]));
   const booked = new Set((mine.data ?? []).map((b) => b.session_id));
   const waiting = new Set((waits.data ?? []).map((w) => w.session_id));
   const left: Record<string, number> = {};
-  for (const p of (packs.data ?? []) as unknown as { total: number; used: number; held: number; products: { activity: string } | null }[]) {
-    const a = p.products?.activity ?? "";
+  for (const p of (packs.data ?? []) as unknown as { product_id: string; total: number; used: number; held: number; products: { activity: string } | null }[]) {
+    const a = p.product_id === "discover" ? "discover" : p.products?.activity ?? "";
     left[a] = (left[a] ?? 0) + p.total - p.used - p.held;
   }
   const dragonPaid = !!sub.data && sub.data.paid_until >= dayKey(from.toISOString());
@@ -57,6 +58,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
         <p>
           <span className="tag dark">{grp}</span>{" "}
           <span className="tag">Sailing: {left.sail ?? 0} left</span>{" "}
+          {(left.discover ?? 0) > 0 && <><span className="tag">Discover (dinghy): {left.discover} left</span>{" "}</>}
           <span className="tag">Paddle: {left.paddle ?? 0} left</span>{" "}
           <span className="tag">Dragon boat: {dragonPaid ? "paid" : "not paid"}</span>
         </p>
@@ -70,7 +72,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
             {sessions.filter((s) => dayKey(s.starts_at) === d).map((s) => {
               const a = A.get(s.id), placesLeft = a ? a.capacity - a.booked : 0;
               const act = s.session_kinds?.activity ?? "";
-              const canPay = act === "dragon" ? dragonPaid : (left[act] ?? 0) > 0;
+              const canPay = act === "dragon" ? dragonPaid
+                : (left[act] ?? 0) > 0 || (s.kind === "Dinghy sailing" && (left.discover ?? 0) > 0);
               let action: React.ReactNode;
               if (booked.has(s.id)) action = <span className="tag dark">Booked</span>;
               else if (closed(s.starts_at)) action = <span className="tag">Closed</span>;
