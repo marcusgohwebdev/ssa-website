@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import MemberNav from "@/components/MemberNav";
+import StaffNav from "@/components/StaffNav";
 import Notice from "@/components/Notice";
 import { requireUser } from "@/lib/auth";
 import { ageGroup } from "@/lib/format";
@@ -25,7 +25,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
   return (
     <section className="band grey member">
       <div className="wrap">
-        <MemberNav role={profile.role} current="/desk" />
+        <StaffNav role={profile.role} current="/desk" />
         <h1>Front desk</h1>
         <Notice msg={msg} error={error} />
         <form className="card" style={{ display: "flex", gap: 8, alignItems: "end", marginBottom: 16 }}>

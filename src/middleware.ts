@@ -20,4 +20,4 @@ export async function middleware(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/account/:path*", "/book/:path*", "/buy/:path*", "/desk/:path*", "/auth/:path*", "/login"] };
+export const config = { matcher: ["/account/:path*", "/book/:path*", "/buy/:path*", "/desk/:path*", "/staff/:path*", "/auth/:path*", "/login"] };
