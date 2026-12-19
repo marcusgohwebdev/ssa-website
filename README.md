@@ -1,36 +1,33 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ignite @ wavefront website
 
-## Getting Started
+Public site, parent member area (packs, booking calendar, refunds and credit), payments, and staff views for front desk, instructors and Heads. Built from the club flowchart and the clickable prototype.
 
-First, run the development server:
+## Stack
+- Next.js (App Router, TypeScript), plain CSS in `src/app/globals.css`
+- Supabase: Postgres, Auth and row level security (`supabase/migrations`)
+- Hosting: Vercel (planned). Payments: Malaysian gateway for FPX / DuitNow QR / card / e-wallet (to choose)
 
+## Brand
+Palette `#2b6777` deep teal, `#c8d8e4` grey-blue, `#ffffff`, `#f2f2f2`, `#52ab98` sea green.
+White text only on `#2b6777`; teal text only on white or `#f2f2f2`. Sea green and grey-blue are for accents and borders.
+
+## Run locally
 ```bash
+npm install
+cp .env.example .env.local   # fill in Supabase keys (optional for the public pages)
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Database
+`supabase/migrations/0001_init.sql` holds the tables, booking rules and access rules:
+- `book_session` enforces waiver, age group, SHP-only weekday CCA, capacity (boats and coaches), 24h cut-off, and uses Discover sailing entries first.
+- `cancel_booking`: 24h+ entry back; late entry used; club cancel entry back; offers the place to the waitlist.
+- `set_attendance` (instructors): uses the held entry, sends reminders at 2 left and 0 left.
+- `cancel_session` (Heads) and `approve_refund` (Heads, unused entries become credit valid 3 months).
+`supabase/seed.sql` has placeholder prices and capacities.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Still to confirm
+Prices, age bands, crew per boat and children per coach, rental length, whether credit can pay for rentals, the payment gateway, and the brand name (Ignite @ wavefront and/or SSA).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Photos
+Stock photos from Wikimedia Commons (credits in the footer and `src/lib/content.ts`). Replace with the club's own before launch.
