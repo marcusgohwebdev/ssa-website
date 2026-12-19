@@ -8,7 +8,7 @@ import { book, waitlist } from "./actions";
 
 export const metadata = { title: "Book sessions" };
 
-type Sess = { id: string; starts_at: string; kind: string; age_group: string; audience: "cca" | "public"; status: string; session_kinds: { activity: string; bookable: boolean } | null };
+type Sess = { id: string; starts_at: string; kind: string; age_group: string; audience: "cca" | "public"; status: string; session_kinds: { activity: string; bookable?: boolean } | null };
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ child?: string; msg?: string; error?: string }> }) {
   const { child, msg, error } = await searchParams;
@@ -22,7 +22,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   const from = new Date(), to = new Date(Date.now() + 14 * 864e5);
   const grp = ageGroup(c.birth_date);
   const [sess, avail, mine, packs, sub, waits] = await Promise.all([
-    supabase.from("sessions").select("id,starts_at,kind,age_group,audience,status,session_kinds(activity,bookable)")
+    supabase.from("sessions").select("id,starts_at,kind,age_group,audience,status,session_kinds(*)")
       .gte("starts_at", from.toISOString()).lte("starts_at", to.toISOString()).eq("status", "open")
       .in("age_group", [grp, "Open", "Public"]).order("starts_at"),
     supabase.rpc("session_availability", { p_from: from.toISOString(), p_to: to.toISOString() }),
